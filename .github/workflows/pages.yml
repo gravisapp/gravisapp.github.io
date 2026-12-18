@@ -36,6 +36,7 @@ jobs:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     env:
+      TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
       WAITLIST_ENDPOINT: ${{ vars.WAITLIST_ENDPOINT }}
       WAITLIST_CLOSED: ${{ vars.WAITLIST_CLOSED }}
     steps:

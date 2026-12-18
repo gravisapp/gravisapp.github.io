@@ -1,63 +1,59 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { DatabaseSync } from 'node:sqlite'
+import { readFileSync } from 'node:fs'
 import { handle, type Env } from '../worker/index.ts'
 
 const origin = 'https://gravisapp.github.io'
 const url = 'https://worker.invalid/waitlist'
-const allow = { limit: async () => ({success: true}) }
-const block = { limit: async () => ({success: false}) }
+const allow = { limit: async () => ({success:true}) }
+const block = { limit: async () => ({success:false}) }
+const db = new DatabaseSync(':memory:')
+db.exec(readFileSync('worker/schema.sql','utf8'))
 const env: Env = {
-  SITE_URL: origin + '/gravis-web/', BREVO_API_KEY: 'unit-only', BREVO_TEMPLATE_ID: '2', BREVO_LIST_ID: '3',
-  BY_ADDRESS: allow, BY_IP: allow,
+  SITE_URL:origin+'/', TURNSTILE_SECRET:'test', BY_IP:allow, BY_ADDRESS:allow,
+  DB:{prepare:sql=>({bind:(...args)=>({run:async()=>{
+    db.prepare(sql).run(...args)
+    return {success:true}
+  }})})},
 }
-const request = (body = '{"email":"Alice@EXAMPLE.COM "}', o = origin, method = 'POST') =>
-  new Request(url, {method, headers: {Origin: o, 'Content-Type': 'application/json'}, body: method === 'POST' ? body : null})
-
-test('only the authorized site can read the POST response', async () => {
-  const response = await handle(request('', origin, 'OPTIONS'), env)
-  assert.equal(response.status, 204)
-  assert.equal(response.headers.get('Access-Control-Allow-Origin'), origin)
-  assert.equal((await handle(request('', origin, 'GET'), env)).status, 405)
-  const foreign = await handle(request('', origin + '.other.test'), env)
-  assert.equal(foreign.status, 403)
-  assert.ok(!foreign.headers.has('Access-Control-Allow-Origin'))
+const request = (email=' Test@example.org ',o=origin,method='POST')=>new Request(url,{
+  method,headers:{Origin:o,'Content-Type':'application/json'},
+  body:method==='POST'?JSON.stringify({email,token:'mock',consent:'beta-v1'}):null,
 })
-
-test('reject invalid input, absent credentials, and throttled requests before contacting Brevo', async () => {
-  let requests = 0
-  const unexpected = async () => { requests++; return new Response(null, {status:201}) }
-  for (const body of ['{}', 'broken', '{"email":"a@b"}', '{"email":"a@b.cd","list":4}', ' '.repeat(1100)]) {
-    assert.equal((await handle(request(body), env, unexpected)).status, 400)
+const verify = async()=>Response.json({success:true,hostname:'gravisapp.github.io',action:'waitlist'})
+test('CORS and method',async()=>{
+  assert.equal((await handle(request('',origin,'OPTIONS'),env)).status,204)
+  assert.equal((await handle(request('',origin,'GET'),env)).status,405)
+  assert.equal((await handle(request('',origin+'.evil'),env)).status,403)
+})
+test('invalid emails, rate limits and missing credentials',async()=>{
+  for(const email of ['a@b','user @example.org','a..b@example.org','x'.repeat(4200)]) {
+    assert.equal((await handle(request(email),env,verify)).status,400)
   }
-  assert.equal((await handle(request(), {...env, BREVO_LIST_ID:'0'}, unexpected)).status, 503)
-  assert.equal((await handle(request(), {...env, BREVO_API_KEY:''}, unexpected)).status, 503)
-  assert.equal((await handle(request(), {...env, BY_ADDRESS:block}, unexpected)).status, 429)
-  assert.equal((await handle(request(), {...env, BY_IP:block}, unexpected)).status, 429)
-  assert.equal(requests, 0)
-})
-
-test('only the server sets Brevo DOI template, redirect and destination list', async () => {
-  const res = await handle(request(), env, async (input, init) => {
-    assert.equal(input, 'https://api.brevo.com/v3/contacts/doubleOptinConfirmation')
-    assert.equal(new Headers(init?.headers).get('api-key'), env.BREVO_API_KEY)
-    assert.deepEqual(JSON.parse(String(init?.body)), {
-      email:'alice@example.com', includeListIds:[3], templateId:2, redirectionUrl:origin+'/gravis-web/welcome.html',
-    })
-    return new Response(null, { status: 201 })
-  })
-  assert.equal(res.status, 202)
-  assert.deepEqual(await res.json(), {status:'pending'})
-})
-
-test('duplicate, provider errors and network failures do not leak personal data', async () => {
-  const mock = (status: number, code = 'failure') => async () => Response.json({code, message: 'private'}, {status})
-  const duplicate = await handle(request(), env, mock(400, 'duplicate_parameter'))
-  assert.equal(duplicate.status, 202)
-  assert.deepEqual(await duplicate.json(), {status:'pending'})
-  for (const status of [400, 401, 429, 500]) {
-    const result = await handle(request(), env, mock(status))
-    assert.equal(result.status, status === 429 ? 429 : 502)
-    assert.equal(await result.text(), '')
+  for(const binding of [{BY_IP:block},{BY_ADDRESS:block}]) {
+    assert.equal((await handle(request(),{...env,...binding},verify)).status,429)
   }
-  assert.equal((await handle(request(), env, async () => { throw Error('offline') })).status, 503)
+  assert.equal((await handle(request(),{...env,TURNSTILE_SECRET:''},verify)).status,503)
+})
+test('reject forged, expired or wrong-site challenges',async()=>{
+  for(const verdict of [{success:false},{success:true,hostname:'bad',action:'waitlist'},{success:true,hostname:'gravisapp.github.io',action:'other'}]){
+    assert.equal((await handle(request(),env,async()=>Response.json(verdict))).status,403)
+  }
+  assert.equal(db.prepare('SELECT * FROM waitlist').all().length,0)
+})
+test('insert once in SQLite, preserve withdrawals, remove by address',async()=>{
+  for(const email of [' Test@example.org ','test@EXAMPLE.org']) {
+    const result = await handle(request(email),env,verify)
+    assert.deepEqual(await result.json(),{status:'accepted'})
+  }
+  const rows = db.prepare('SELECT * FROM waitlist').all()
+  assert.equal(rows.length,1)
+  assert.equal(rows[0]?.email,'test@example.org')
+  assert.equal(rows[0]?.consent_version,'beta-v1')
+  assert.equal(rows[0]?.status,'unverified')
+  db.exec("UPDATE waitlist SET status='withdrawn'")
+  await handle(request(),env,verify)
+  assert.equal(db.prepare('SELECT status FROM waitlist').get()?.status,'withdrawn')
+  assert.equal(db.prepare('DELETE FROM waitlist WHERE email=?').run('test@example.org').changes,1)
 })

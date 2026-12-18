@@ -4,6 +4,8 @@ import { resolve } from 'node:path'
 export default defineConfig(({ mode }) => {
   const endpoint = process.env.WAITLIST_ENDPOINT?.trim() ?? ''
   const closed = mode === 'public' && process.env.WAITLIST_CLOSED === '1' && !endpoint
+  const sitekey = process.env.TURNSTILE_SITE_KEY?.trim() ?? ''
+  if (endpoint && !sitekey) throw Error('TURNSTILE_SITE_KEY required')
   if (endpoint || (mode === 'public' && !closed)) {
     const url = URL.parse(endpoint)
     if (!url || url.protocol !== 'https:' || url.origin + '/waitlist' !== endpoint ||
@@ -27,13 +29,13 @@ export default defineConfig(({ mode }) => {
       },
     }] : [],
     base: './',
-    define: { __WAITLIST_ENDPOINT__: JSON.stringify(endpoint) },
+    define: { __TURNSTILE_KEY__: JSON.stringify(sitekey), __WAITLIST_ENDPOINT__: JSON.stringify(endpoint) },
     build: {
       rolldownOptions: {
         input: {
           index: resolve('index.html'),
           privacy: resolve('privacy.html'),
-          welcome: resolve('welcome.html'),
+
         },
       },
     },

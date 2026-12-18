@@ -1,3 +1,31 @@
+declare const __TURNSTILE_KEY__: string
+declare const turnstile: {
+  render(node: HTMLElement, options: Record<string,unknown>): string
+  remove(id:string): void
+}
+
+let widget: string | undefined
+async function verify() {
+  if (typeof turnstile === 'undefined') {
+    await new Promise<void>((resolve,reject)=>{
+      const script = document.createElement('script')
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+      script.onload = () => resolve()
+      script.onerror = reject
+      setTimeout(reject,15000)
+      document.head.append(script)
+    })
+  }
+  return new Promise<string>((resolve,reject)=>{
+    const timeout = setTimeout(reject,120000)
+    widget = turnstile.render(document.querySelector('#challenge')!,{
+      sitekey:__TURNSTILE_KEY__, action:'waitlist', appearance:'interaction-only',size:'flexible',
+      callback:(token:string)=>{clearTimeout(timeout);resolve(token)},
+      'error-callback':()=>{clearTimeout(timeout);reject();return true},
+    })
+  })
+}
+
 declare const __WAITLIST_ENDPOINT__: string
 
 export function setupSignup() {
@@ -34,25 +62,36 @@ export function setupSignup() {
     field.readOnly = true
     label.textContent = 'Sending…'
     try {
+      label.textContent = 'Checking…'
+      const token = await verify()
+      label.textContent = 'Sending…'
       const res = await fetch(__WAITLIST_ENDPOINT__, {
         method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error',
-        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }),
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, token, consent:'beta-v1' }),
         signal: AbortSignal.timeout(12000),
       })
       if (res.status === 429) {
         message.textContent = 'Too many requests. Wait a minute and try again.'
         return
       }
-      if (res.status !== 202 || (await res.json()).status !== 'pending') throw Error()
+      if (res.status === 400) {
+        message.textContent = 'Check your email address and try again.'
+        return
+      }
+      if (res.status !== 200 || (await res.json()).status !== 'accepted') throw Error()
       form.dataset.state = 'sent'
       field.value = ''
       form.querySelector<HTMLElement>('.entry')!.hidden = true
-      message.textContent = 'Check your inbox for a confirmation link. If you’ve already confirmed, you’re all set.'
+      message.textContent = 'Request received. We’ll email you if a beta spot opens up.'
       message.tabIndex = -1
       message.focus({ preventScroll: true })
     } catch {
       message.textContent = 'We couldn’t confirm your request. Check your connection and try again.'
     } finally {
+      if (widget !== undefined) {
+        turnstile.remove(widget)
+        widget = undefined
+      }
       if (form.dataset.state !== 'sent') {
         button.disabled = false
         field.readOnly = false

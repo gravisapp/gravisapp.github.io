@@ -8,6 +8,9 @@ test.beforeEach(async ({page}) => {
     const url = new URL(route.request().url())
     return url.hostname === '127.0.0.1' ? route.continue() : route.abort()
   })
+  await page.route('https://challenges.cloudflare.com/**', r=>r.fulfill({
+    contentType:'text/javascript',body:"window.turnstile={render(el,opts){opts.callback('mock');return '1'},remove(){}}",
+  }))
   await page.goto('/')
 })
 
@@ -59,7 +62,7 @@ test('the rest timer pauses, fills to the top and resets', async ({page}) => {
   await expect(timer).toHaveText('0:10')
 })
 
-test('email only, retry and double opt-in with the actual worker and a simulated Brevo response', async ({page}) => {
+test('email only, retry on database outage and persist through the worker', async ({page}) => {
   const sent: string[] = []
   const allow = { limit: async () => ({success:true}) }
   await page.route(endpoint, async route => {
@@ -67,11 +70,13 @@ test('email only, retry and double opt-in with the actual worker and a simulated
     const req = new Request(endpoint, { method:request.method(), headers: {
       Origin:'https://gravisapp.github.io', 'Content-Type':'application/json',
     },body:request.postData()})
-    const resp = await handle(req, {SITE_URL:'https://gravisapp.github.io/', BREVO_API_KEY:'fake',
-      BREVO_LIST_ID:'1', BREVO_TEMPLATE_ID:'2', BY_IP:allow, BY_ADDRESS:allow}, async (_,init) => {
-        sent.push(String(init?.body))
-        return new Response(null, {status:sent.length === 1 ? 500 : 201})
-      })
+    const resp = await handle(req, {SITE_URL:'https://gravisapp.github.io/', TURNSTILE_SECRET:'mock',
+      BY_IP:allow, BY_ADDRESS:allow,
+      DB:{prepare:()=>({bind:(email)=>({run:async()=>{
+        sent.push(email)
+        return {success:sent.length > 1}
+      }})})},
+    },async()=>Response.json({success:true,hostname:'gravisapp.github.io',action:'waitlist'}))
     await route.fulfill({status:resp.status,headers:{'access-control-allow-origin':'*','content-type':'application/json'},body:await resp.text()})
   })
   const input = page.locator('#email')
@@ -86,9 +91,9 @@ test('email only, retry and double opt-in with the actual worker and a simulated
   await expect(status).toContainText('try again')
   await expect(input).toHaveValue('tester@example.com')
   await page.locator('.entry button').click()
-  await expect(status).toContainText('Check your inbox')
+  await expect(status).toContainText('Request received')
   await expect(input).toHaveValue('')
-  expect(JSON.parse(sent[1]!)).toMatchObject({email:'tester@example.com', templateId:2})
+  expect(sent[1]).toBe('tester@example.com')
   expect(sent).toHaveLength(2)
   expect(page.url()).not.toContain('tester')
 })

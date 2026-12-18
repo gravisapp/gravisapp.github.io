@@ -12,7 +12,7 @@ export default defineConfig({
   use: { baseURL: 'http://127.0.0.1:4198', reducedMotion: 'reduce' },
   webServer: {
     command: 'node node_modules/vite/bin/vite.js build --outDir .e2e && node node_modules/vite/bin/vite.js preview --outDir .e2e --host 127.0.0.1 --port 4198 --strictPort --bypass-lock',
-    env: { WAITLIST_ENDPOINT:'https://gravis-mock.example.org/waitlist' },
+    env: { TURNSTILE_SITE_KEY:'mock', WAITLIST_ENDPOINT:'https://gravis-mock.example.org/waitlist' },
     url: 'http://127.0.0.1:4198/',
     reuseExistingServer: false,
   },
