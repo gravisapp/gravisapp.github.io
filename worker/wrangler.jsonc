@@ -6,7 +6,7 @@
   "preview_urls": false,
   "observability": { "enabled": false },
   "vars": {"SITE_URL":"https://gravisapp.github.io/"},
-  "d1_databases": [{"binding":"DB","database_name":"gravis-waitlist","database_id":"00000000-0000-0000-0000-000000000000"}],
+  "d1_databases": [{"binding":"DB","database_name":"gravis-waitlist","database_id":"bb01fd86-9e48-4dd5-a6e4-a1bd19e215cc"}],
   "ratelimits": [
     { "name": "BY_IP", "namespace_id": "81001", "simple": { "limit": 6, "period": 60 } },
     { "name": "BY_ADDRESS", "namespace_id": "81002", "simple": { "limit": 1, "period": 60 } }

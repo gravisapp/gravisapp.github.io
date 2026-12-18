@@ -40,6 +40,12 @@ test('reject forged, expired or wrong-site challenges',async()=>{
   for(const verdict of [{success:false},{success:true,hostname:'bad',action:'waitlist'},{success:true,hostname:'gravisapp.github.io',action:'other'}]){
     assert.equal((await handle(request(),env,async()=>Response.json(verdict))).status,403)
   }
+  // The Workers runtime throws on redirect:'error', so siteverify must use 'manual' and treat a
+  // redirect as a failure instead of following it.
+  let init: RequestInit | undefined
+  const redirected = async(_:unknown,options?:RequestInit)=>{init=options;return new Response(null,{status:302,headers:{Location:'https://evil.example/'}})}
+  assert.equal((await handle(request(),env,redirected as typeof fetch)).status,503)
+  assert.equal(init?.redirect,'manual')
   assert.equal(db.prepare('SELECT * FROM waitlist').all().length,0)
 })
 test('insert once in SQLite, preserve withdrawals, remove by address',async()=>{

@@ -63,7 +63,8 @@ export async function handle(req: Request, env: Env, send: typeof fetch = fetch)
     const {email,token} = data
     const proof = await send('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
       method:'POST', body:new URLSearchParams({secret:env.TURNSTILE_SECRET,response:token}),
-      redirect:'error',signal:AbortSignal.timeout(7000),
+      // Workers reject redirect:'error'; with 'manual' a redirect is not ok and fails closed below.
+      redirect:'manual',signal:AbortSignal.timeout(7000),
     })
     if (!proof.ok) return reply(503)
     const verdict = await proof.json() as {success:boolean,hostname:string,action:string}
