@@ -19,7 +19,9 @@ async function verify() {
   return new Promise<string>((resolve,reject)=>{
     const timeout = setTimeout(reject,120000)
     widget = turnstile.render(document.querySelector('#challenge')!,{
+      // The page is always dark, so the check must not follow a light system theme.
       sitekey:__TURNSTILE_KEY__, action:'waitlist', appearance:'interaction-only',size:'flexible',
+      theme:'dark', language:'en',
       callback:(token:string)=>{clearTimeout(timeout);resolve(token)},
       'error-callback':()=>{clearTimeout(timeout);reject();return true},
     })

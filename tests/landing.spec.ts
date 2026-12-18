@@ -9,7 +9,7 @@ test.beforeEach(async ({page}) => {
     return url.hostname === '127.0.0.1' ? route.continue() : route.abort()
   })
   await page.route('https://challenges.cloudflare.com/**', r=>r.fulfill({
-    contentType:'text/javascript',body:"window.turnstile={render(el,opts){opts.callback('mock');return '1'},remove(){}}",
+    contentType:'text/javascript',body:"window.turnstile={render(el,opts){window.turnstileOptions=opts;opts.callback('mock');return '1'},remove(){}}",
   }))
   await page.goto('/')
 })
@@ -96,6 +96,8 @@ test('email only, retry on database outage and persist through the worker', asyn
   expect(sent[1]).toBe('tester@example.com')
   expect(sent).toHaveLength(2)
   expect(page.url()).not.toContain('tester')
+  // A light check would flash white on the dark page.
+  expect(await page.evaluate(() => (window as any).turnstileOptions?.theme)).toBe('dark')
 })
 
 test('no fake confirmation on throttling, malformed response or disconnect', async ({page}) => {
