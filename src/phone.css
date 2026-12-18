@@ -1,0 +1,36 @@
+.device-frame {grid-area:1/1; display:grid; place-items:center; position:relative; padding-right:7%}
+.phone {
+  width:clamp(254px,min(24vw,34svh),366px); aspect-ratio: .486; position:relative; isolation:isolate;
+  transform:perspective(1600px) rotateY(12deg) rotateZ(-10deg);
+  background:linear-gradient(115deg,#49484a 0%,#b5b0ad 6%,#424344 18%,#282729 42%,#131415 78%,#454443 91%,#c8b3a8 100%);
+  border-radius:16% / 8%; container-type:inline-size;
+  box-shadow:1px 0 0 #787372,-1px -1px .5px #bdb6b0, -5px 0 0 #353232,-6px .5px 1px #b8aba4,-9px 12px 24px #0006,-22px 38px 70px #0008;
+}
+.keys {position:absolute; left:-2.35%; width:1.5%; border-radius:5px; height:7%; top:31%; background:linear-gradient(90deg,#827772,#1a1a1a); box-shadow:0 18cqw #504947}
+.keys:before {content:""; position:absolute; inset:-110% 0 auto; height:54%; background:inherit; border-radius:3px}
+.glass {position:absolute; inset:1.65% 3.5%; border-radius:14.7% / 7.2%; overflow:hidden; background:#000; display:flex; flex-direction:column; align-items:center; color:#fff; box-shadow:0 0 0 1px #181819,0 0 0 2.3cqw #080809}
+.glass:after {content:""; pointer-events:none; position:absolute; inset:0; background:linear-gradient(145deg,#ffffff0f,transparent 36%,transparent 74%,#ffffff09)}
+.os,.app-bar {display:flex; justify-content:space-between; align-items:center; width:100%}
+.os {padding:2.6cqw 7.6cqw 0; font-size:4.25cqw; height:11cqw; letter-spacing:-.14cqw}
+.os b {padding-left:1.4cqw}
+.os i {position:absolute; left:33%; width:34%; border-radius:9cqw; background:#020202; height:9cqw; box-shadow:0 0 2px #ffffff12}
+.os i:after {content:""; position:absolute; width:3.8cqw; height:3.8cqw; border-radius:50%; top:28%; right:10%; background:radial-gradient(ellipse at 68% 32%,#19213a,#081123 13%,#06111b 32%,#070707 59%); box-shadow:0 0 1px #1c1920}
+.os svg {width:18cqw}
+.app-bar {font-size:5cqw; font-weight:620; margin-top:7cqw; padding:0 4.5cqw; letter-spacing:-.15cqw}
+.app-bar i {display:grid; place-items:center; width:10cqw; height:10cqw; font-size:3cqw; font-style:normal; background:#1d1d20; border-radius:50%}
+.pose {width:86%; height:auto; margin:18cqw 0 10cqw}
+.glass strong {font-size:40cqw; line-height:1; font-weight:670; color:var(--coral); letter-spacing:-2.4cqw; margin-right:2cqw}
+.glass small {font-size:4.6cqw; font-weight:590; letter-spacing:-.14cqw; margin-top:4cqw}
+.steps {display:flex; gap:2cqw; margin-top:4cqw}
+.steps i {width:7cqw; height:1.25cqw; border-radius:2cqw; background:#363637}
+.steps i:first-child {background:var(--coral)}
+.app-foot {margin-top:auto; width:91%; text-align:center; font-size:4.4cqw; font-weight:560; letter-spacing:-.12cqw}
+.app-foot b,.app-foot span {display:block; background:#19191b; padding:3.6cqw 0; border-radius:3.7cqw}
+.app-foot b {background:var(--coral); color:#100b0b; font-weight:655}
+.app-foot div {display:grid; grid-template-columns:1fr 1fr; gap:2cqw; margin-top:2cqw; font-size:4cqw}
+.app-foot span:last-child {background:none; color:#bebebe}
+.home-bar {height:1.15cqw; width:33cqw; border-radius:1cqw; background:white; margin:6cqw 0 2.5cqw}
+@media(max-width:800px){
+  .device-frame {margin-top:56px; padding:0; width:100%}
+  .phone {width:clamp(202px,55vw,278px); transform:perspective(1600px) rotateY(10deg) rotateZ(-8deg)}
+}

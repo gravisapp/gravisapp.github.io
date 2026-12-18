@@ -1,0 +1,19 @@
+{
+  "name": "gravis-waitlist",
+  "main": "index.ts",
+  "compatibility_date": "2026-01-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  // Set to the full HTTPS Pages root including the trailing slash.
+  // The Worker refuses requests until both positive IDs and the API secret are set.
+  "vars": {
+    "SITE_URL": "https://gravisapp.github.io/",
+    "BREVO_LIST_ID": "0",
+    "BREVO_TEMPLATE_ID": "0"
+  },
+  "ratelimits": [
+    { "name": "BY_IP", "namespace_id": "81001", "simple": { "limit": 6, "period": 60 } },
+    { "name": "BY_ADDRESS", "namespace_id": "81002", "simple": { "limit": 1, "period": 60 } }
+  ]
+}

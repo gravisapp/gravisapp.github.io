@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090909">
+  <meta name="description" content="Plan bodyweight workouts at home. Gravis uses the sets you finish and how they feel to plan your next session. Join the closed beta waitlist.">
+  <meta name="referrer" content="no-referrer">
+  <meta property="og:title" content="Gravis — Your next set, planned.">
+  <meta property="og:description" content="Log your bodyweight workouts at home and see how your next session changes. Join the closed beta waitlist.">
+  <meta property="og:type" content="website">
+  <title>Gravis — Bodyweight workouts at home</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/font.css">
+  <link rel="stylesheet" href="/src/site.css">
+  <script type="module" src="/src/site.ts"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="shell top">
+    <a href="./" rel="home" class="brand"><img src="/mark.svg" alt="" width="36" height="28">Gravis</a>
+    <nav aria-label="Main">
+      <a href="#progression">Progression</a>
+      <a href="#exercises">Exercises</a>
+      <a href="#timer">Rest timer</a>
+      <a href="#journal">Journal</a>
+    </nav>
+    <a class="jump" href="#beta">Beta FAQ</a>
+  </header>
+  <main id="main">
+    <section class="opening" aria-labelledby="title">
+      <div class="shell intro">
+        <div class="copy">
+          <h1 class="ts-title" id="title">Your next set,<br>planned<span>.</span></h1>
+          <p>Log your bodyweight workouts at home. Gravis uses your reps and effort to plan the next one.</p>
+          <div id="waitlist" tabindex="-1">
+            <form class="signup" method="post" aria-label="Closed beta waitlist" novalidate>
+              <div class="entry">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><rect x="2.25" y="4.5" width="19.5" height="15" rx="3"/><path d="m3 6 7.5 6a2.5 2.5 0 0 0 3 0L21 6"/></svg>
+                <label class="sr" for="email">Email address</label>
+                <input id="email" type="email" autocomplete="email" inputmode="email" required maxlength="254" placeholder="Your email address" aria-describedby="details status">
+                <button class="ts-button" disabled><span>Join waitlist</span></button>
+              </div>
+              <p id="details">Get an email when the closed beta opens. <a href="./privacy.html">Privacy</a></p>
+              <p id="status" role="status" aria-atomic="true"></p>
+              <noscript>Enable JavaScript to request an invitation.</noscript>
+            </form>
+          </div>
+        </div>
+        <figure class="device-frame" aria-label="Gravis workout preview in English. First set of push-ups, 23 repetitions.">
+          <div class="phone" aria-hidden="true">
+            <i class="keys"></i>
+            <div class="glass">
+              <div class="os"><b>9:41</b><i></i>
+                <svg viewBox="0 0 64 14" fill="currentColor"><path d="M1 12V9h3v3zm5 0V7h3v5zm5 0V4h3v8zm5 0V1h3v11z"/><path d="M23 4Q31-3 39 4l-1.9 2q-6-5.1-12.2 0zm3 3Q31 2.6 36 7l-2 2q-3-2.6-6 0zm3.2 3Q31 8.6 33 10l-2 2.5z"/><rect x="43" y="2" width="18" height="10" rx="2.7" fill="none" stroke="currentColor" opacity=".7"/><rect x="44.5" y="3.5" width="15" height="7" rx="1.3"/><path d="M62 5q3 2 0 4z"/></svg>
+              </div>
+              <div class="app-bar"><i><svg width="45%" viewBox="0 0 18 18"><path d="m4 7 5 5 5-5" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Push-ups<i>•••</i></div>
+              <img class="pose" src="/poses/pushup.webp" width="492" height="147" alt="" fetchpriority="high">
+              <strong>23</strong>
+              <small>Set 1 of 5</small>
+              <div class="steps"><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="app-foot"><b>Log set</b><div><span>Edit</span><span>Skip</span></div></div>
+              <div class="home-bar"></div>
+            </div>
+          </div>
+        </figure>
+      </div>
+    </section>
+    <section class="shell block pair" id="progression">
+      <div>
+        <h2>One more rep<span>.</span></h2>
+        <p>Start with the most push-ups you can do in one set. Gravis uses that number to plan five sets. You can always keep the previous plan.</p>
+      </div>
+      <div class="demo panel">
+        <h3>Push-ups <span>Example</span></h3>
+        <div class="plan"><p>Today’s plan <b>105 reps</b></p><div>22 <span>21</span><span>21</span><span>21</span><span>20</span></div></div>
+        <div class="plan"><p>Next workout <b id="total">106 reps</b></p><div><strong id="number">23</strong><span>21</span><span>21</span><span>21</span><span>20</span></div></div>
+        <fieldset class="choices" hidden>
+          <legend class="sr">What happened today?</legend>
+          <label><input type="radio" name="outcome" value="done" checked>Finished all sets</label>
+          <label><input type="radio" name="outcome" value="miss">Skipped a set</label>
+        </fieldset>
+        <p class="explain" aria-live="polite" id="result">All five sets complete, rated 4 out of 5. Gravis adds one rep to the first set.</p>
+      </div>
+    </section>
+    <section class="shell block" id="exercises">
+      <h2>Pick your exercises<span>.</span></h2>
+      <p>Train a single movement or build a routine. Here’s a look inside the exercise library.</p>
+      <div class="filters" role="group" aria-label="Filter exercises" hidden>
+        <button aria-pressed="true" data-group="all">All</button>
+        <button aria-pressed="false" data-group="upper">Upper body</button>
+        <button aria-pressed="false" data-group="lower">Lower body</button>
+        <button aria-pressed="false" data-group="core">Core</button>
+      </div>
+      <ul class="library">
+        <li data-muscles="upper"><img src="/poses/pushup.webp" loading="lazy" alt="">Push-up</li>
+        <li data-muscles="upper"><img src="/poses/pullup.webp" loading="lazy" alt="">Pull-up</li>
+        <li data-muscles="lower"><img src="/poses/squat.webp" loading="lazy" alt="">Squat</li>
+        <li data-muscles="core"><img src="/poses/plank.webp" loading="lazy" alt="">Plank</li>
+        <li data-muscles="lower"><img src="/poses/lunge.webp" loading="lazy" alt="">Lunge</li>
+        <li data-muscles="upper"><img src="/poses/pushup-diamond.webp" loading="lazy" alt="">Diamond push-up</li>
+        <li data-muscles="lower"><img src="/poses/glute-bridge.webp" loading="lazy" alt="">Glute bridge</li>
+        <li data-muscles="upper"><img src="/poses/dip-parallel-bars.webp" loading="lazy" alt="">Parallel bar dip</li>
+      </ul>
+    </section>
+    <section class="rest" id="timer">
+      <div class="shell block pair">
+        <div>
+          <h2>Rest between sets<span>.</span></h2>
+          <p>The water rises as your break runs out. Keep the next set in sight while you catch your breath.</p>
+        </div>
+        <div class="timer panel" aria-label="Rest timer example">
+          <svg width="0" height="0" aria-hidden="true"><defs><clipPath id="wave" clipPathUnits="objectBoundingBox"><path d="M0 .5 Q.25 .39 .5 .5 T1 .5 V1 H0Z"/></clipPath></defs></svg>
+          <div class="clock"><span>Rest</span><strong role="timer">0:05</strong><span>Up next · 21 push-ups</span></div>
+          <div class="water" aria-hidden="true"><div class="clock"><span>Rest</span><strong>0:05</strong><span>Up next · 21 push-ups</span></div></div>
+          <div class="controls" hidden><button id="start">Try 10 seconds</button><button id="reset">Reset</button></div>
+        </div>
+      </div>
+    </section>
+    <section class="shell block pair" id="journal">
+      <div>
+        <h2>A day in your journal<span>.</span></h2>
+        <p>Tap a training day to see the exercises you did, how many reps you logged and how long you trained.</p>
+      </div>
+      <div class="history panel">
+        <h3>June <span>Example month</span></h3>
+        <div class="calendar" hidden></div>
+        <div id="record" aria-live="polite"><h4>June 26 · 18 min</h4><p>Push-ups <b>105 reps</b></p></div>
+      </div>
+    </section>
+    <section class="shell local">
+      <h2>On your phone<span>.</span></h2>
+      <p>Your journal works offline. You can export a copy before switching phones. Signing up for the beta never sends us your workout history.</p>
+    </section>
+    <section class="shell block pair faq" id="beta">
+      <h2>About the beta<span>.</span></h2>
+      <div>
+        <details open><summary>Can I try Gravis now?</summary><p>We’re testing an early Android build in Russian. We’ll invite more people in small groups. The English screens here are previews.</p></details>
+        <details><summary>What about iPhone?</summary><p>We’re planning an iPhone beta too. You can join the same waitlist for either platform.</p></details>
+        <details><summary>What happens after I sign up?</summary><p>Confirm your email using the link from Gravis. We’ll use it for beta invitations only. An invitation isn’t guaranteed. You can unsubscribe at any time.</p></details>
+      </div>
+    </section>
+    <section class="closing">
+      <h2>Try Gravis early<span>.</span></h2>
+      <a href="#waitlist" class="ts-button"><span>Join waitlist</span></a>
+    </section>
+  </main>
+  <footer class="shell"><a href="./" class="brand"><img src="/mark.svg" alt="" width="32" height="26">Gravis</a><a href="./privacy.html">Privacy</a><a href="mailto:gravisapp@tuta.com">Support</a><a href="https://github.com/gravisapp">GitHub</a></footer>
+</body>
+</html>

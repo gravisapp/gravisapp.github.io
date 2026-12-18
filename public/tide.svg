@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" preserveAspectRatio="none" fill="none">
+  <defs>
+    <linearGradient id="deep" x2=".3" y2=".9">
+      <stop stop-color="#501611"/><stop offset=".22" stop-color="#2a1210"/>
+      <stop offset=".8" stop-color="#090909"/>
+    </linearGradient>
+    <linearGradient id="outer" x1=".15" y1=".06" x2=".02" y2=".7">
+      <stop stop-color="#ff9173"/><stop offset=".08" stop-color="#f65134"/>
+      <stop offset=".39" stop-color="#8f2418"/><stop offset="1" stop-color="#0c0a0a"/>
+    </linearGradient>
+    <linearGradient id="inner" x1=".04" y1=".3" x2=".18" y2="1">
+      <stop stop-color="#ff7653"/><stop offset=".21" stop-color="#bd311d"/>
+      <stop offset=".62" stop-color="#340f0b"/><stop offset="1" stop-color="#090909"/>
+    </linearGradient>
+    <linearGradient id="fade"><stop stop-color="white"/><stop offset=".34" stop-color="white"/>
+      <stop offset=".5" stop-color="#858585"/><stop offset=".64" stop-color="#151515"/><stop offset=".79"/>
+    </linearGradient>
+    <linearGradient id="fadeY" x2="0" y2="1"><stop/><stop offset=".27" stop-color="white"/><stop offset=".69" stop-color="white"/><stop offset="1"/></linearGradient>
+    <mask id="h"><rect width="1200" height="900" fill="url(#fade)"/></mask>
+    <mask id="v"><rect width="1200" height="900" fill="url(#fadeY)"/></mask>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".68" numOctaves="3" stitchTiles="stitch"/></filter>
+  </defs>
+  <g mask="url(#h)"><g mask="url(#v)">
+    <path fill="url(#deep)" d="M0 187C210 188 450 628 841 372Q1020 251 1200 460V900H0Z"/>
+    <path fill="url(#outer)" d="M0 249C272 287 363 807 849 491Q1080 295 1200 420V900H0Z"/>
+    <path fill="url(#inner)" d="M0 517C276 879 496 234 797 480Q971 617 1200 504V900H0Z"/>
+    <path stroke="#ffb596" opacity=".7" d="M0 517C276 879 496 234 797 480Q971 617 1200 504"/>
+    <path fill="url(#deep)" d="M0 749C260 799 358 377 817 601Q997 730 1200 688V900H0Z"/>
+    <rect width="1200" height="900" filter="url(#grain)" opacity=".085" style="mix-blend-mode:screen"/>
+  </g></g>
+</svg>
